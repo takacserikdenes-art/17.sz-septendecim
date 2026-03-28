@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html lang="hu">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Szépművészeti Projekt - 40 Pont</title>
+
+<style>
+
+
+
+        body { font-family: 'Segoe UI', sans-serif; background: #fdfaf5; margin: 0; display: flex; flex-direction: column; align-items: center; }
+
+
+
+        header { background: #4a342e; color: white; width: 100%; text-align: center; padding: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+
+
+
+        .container { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 20px; max-width: 1600px; }
+
+
+
+        .map-box { position: relative; border: 3px solid #4a342e; background: white; line-height: 0; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+
+
+        #map-img { width: 1000px; height: auto; display: block; }
+
+ 
+
+        .dot {
+
+
+
+            position: absolute; width: 22px; height: 22px; background: #d32f2f; color: white;
+
+
+
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+
+
+
+            font-size: 10px; font-weight: bold; cursor: pointer; transform: translate(-50%, -50%);
+
+
+
+            transition: 0.2s; border: 1.5px solid white; z-index: 5;
+
+
+
+        }
+
+
+
+        .dot:hover { background: #000; scale: 1.3; z-index: 100; }
+
+
+
+        .dot.active { background: #2e7d32; scale: 1.2; }
+
+ 
+
+        .info-card { width: 400px; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 8px solid #4a342e; height: fit-content; }
+
+
+
+        #art-title { margin-top: 0; color: #4a342e; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+
+
+
+        #art-desc { font-size: 1em; line-height: 1.5; color: #444; }
+
+
+
+        #art-img { width: 100%; border-radius: 6px; margin-top: 15px; display: none; border: 1px solid #ddd; }
+
+</style>
+
+</head>
+
+<body>
+
+ 
+
+<header><h1>Septendecim galéria - 17. század virtuláis kiállítás</h1></header>
+
+ 
+
+<div class="container">
+
+<div class="map-box" id="map-wrap">
+
+<img src="https://www.szepmuveszeti.hu/app/uploads/2023/06/SZM_terkep_2023_fsz.jpg" id="map-img">
+
+</div>
+
+ 
+
+    <div class="info-card">
+
+<h2 id="art-title">Válassz egy számot!</h2>
+
+<p id="art-desc">Kattints a térképen lévő piros számokra a leírásokért.</p>
+
+<img id="art-img" src="">
+
+</div>
+
+</div>
+
+ 
+
+<script>
+
+
+
+    const items = {
+
+
+
+        // BAL OLDALI SZÁRNY (Mélyföldszint/Földszint)
+
+
+
+       1: { x: 53, y: 72, t: "Jäger im Schnee", d: "Festette: Pieter Bruegel der Ältere, 1565. Jelenlegi tulajdonos: Kunsthistorisches Museum. Az ilyen festményeken általában a szezonális tevékenységek szerepelnek, itt ez azonban csak félig igaz, hiszen a korcsolyázó vagy hógolfozó embereket a háttérben vehetjük észre. A kép bal oldalán a vadászház cégére ferdén lóg, mely egy félresikerült vadászatra tud rámutatni, s az előtérben lévő fáknál hollókat vehetünk észre, melyek a kietlenséget, és az étel hiányát szimbolizálják. Forrás: https://de.wikipedia.org/wiki/Die_J%C3%A4ger_im_Schnee" },
+
+
+
+        2: { x: 54.5, y: 70, t: "Vue de Paris vers l’île de la Cité ", d: "Festette: Pieter Bout, 1658-1719. Jelenlegi tulajdonos (megvásárolható): La Gazette Drouot. Ahogy láthatjuk, ez a festmény Párizs egy kis részét ábrázolja, ahol a középtérben egy bővizű folyón lovakkal próbálnak meg átkelni, míg az előtérben látszólag a már átkelt emberek pihennek. A lovakkal való átkelés a nehézségeket is szimbolizálhatja, melyeken átjuthatunk, de az is lehet, hogy a festő csak lefestette azt a látképet, amit maga előtt látott. Forrás: https://commons.wikimedia.org/wiki/File:Pieter_Bout_-_A_view_of_the_Pont_de_l%27Isle_de_la_Cit%C3%A9_and_the_Tour_des_Nesle_from_the_left_bank.jpg" },
+
+
+
+        3: { x: 56, y: 72, t: "Dam Square", d: "Ismeretlen festő, 17. század. Jelenlegi tulajdonos: Amsterdams Historisch Museum. A mű egy mozgalmas pillanatot mutat be Amszterdamban, sok olyan szereplővel, kiknek kivehető részleteik vannak. A festő ezzel a város sokszínűségét is akarhatta bemutatni. Például a kép közepén egy úri párt látunk, akik éppen próbálják eldönteni, hogy merre menjenek. Közvetlenül mögöttük utcai zenészeket látunk. A háttérben kikötő figyelhető meg, ahol több hajó is áll, valószínűleg rakományra várva, hiszen többen is pakolásznak valamit a festményen. Forrás: https://www.flickr.com/photos/droamsterdam/8713281299" },
+
+
+
+        4: { x: 57, y: 70, t: "Amszerdam, Dam Square", d: "Festette: Jan van der Heyden, 1668. Jelenlegi tulajdonos: Amsterdams Historisch Museum. A festmény a Dam tér egy más árnyalatát mutatja be. Az előtér nem túl zsúfolt, így könnyebb kivenni a szereplőket: utcai árusok, sétálgató nemesek, veszekedő kutyáknak tűnő állatok. A háttérben olyan épületeket láthatunk, amelyek hűen be tudják mutatni az akkori Hollandia építészetét, és azt, hogy mennyire sokat adtak arra, hogy minden tetszésükhöz illő legyen. Forrás: https://commons.wikimedia.org/wiki/File:Dam_Square_Amsterdam_1668_Jan_van_der_Heyden.jpg" },
+
+
+
+        5: { x: 58.5, y: 72, t: "Kikötői jelenet a Medici-villával", d: "Festette: Claude Lorrain, 1637. Jelenlegi tulajdonos: Uffizi Képtár (Firenze). A festményen éppen hajók érkeznek a kikötőbe, valószínűleg rakománycserére, emiatt is van mozgolódás a parton. Az előtérben olyan figurákat láthatunk, akik éppen kisebb hajókat húznak partra, amik akár a nagyobb hajók kikötőbe való behúzásával vagy az út mutatásával is segédkezhettek, de olyan embereket is észrevehetünk, akik úriasabb öltözékben vannak, szóval lehet, hogy csak sétálgatnak a partok, a beérkező hajókat megfigyelve. Jobbra a Medici-villát láthatjuk, ami a mai napokban amúgy már szállóként (és étteremként) működik Rómában. Forrás: https://muzeumcafe.hu/hu/9431-2/" },
+
+
+
+        6: { x: 59.5, y: 70, t: "The Little Street", d: "Festette: Johannes Vermeer, 1657-58. Jelenlegi tulajdonos: Rijksmuseum (Hollandia). Ez egy inkább realista festmény, mivel bemutatja az arra a környékre jellemző építészetet a vöröstéglás, nem túl fényűző épületekkel. A házban lévő nő éppen hímezhet valamit, az udvaron lévő valószínűleg ruhát mos, az előtérben lévő gyerekek pedig játszanak valamit. A fókuszban lévő ház bal oldalán egy hollónak kinéző madarat láthatunk, ami az elmúlást jelképezheti. Forrás: https://en.wikipedia.org/wiki/The_Little_Street" },
+
+        
+
+        7: { x: 61, y: 72, t: "Delft látképe", d: "Festette: Johannes Vermeer, 1660-61. Jelenlegi tulajdonos: Mauritshuis királyi képtár (Hollandia). A festmény szépen ábrázolja a víz tükröződését, és a felhők okozta árnyékot, ami a városra vetül. Az előtérben különböző embereket lehet látni a parton, valószínűleg sétálgatni mentek oda, de olyan három-négy ember egy kisebb hajónál, ladiknál áll, úgyhogy azt is mondhatnánk, hogy valaki hajókázott, és most visszatért. A városban nem látunk túl nagy nyüzsgést, ez arra is utalhat, hogy valamilyen korai vagy késői időpontban vagyunk, vagy arra is, hogy Vermeer inkább a várost magát akarta szemléltetni, nem pedig a benne élő embereket és az ő életüket. Forrás: https://hu.wikipedia.org/wiki/Delft_l%C3%A1tk%C3%A9pe_(festm%C3%A9ny)" },
+
+        
+
+        8: { x: 74, y: 72, t: "A vidám család", d: "Festette: Jan Steen (1668). Jelenlegi tulajdonos: Rijksmuseum (Hollandia). A festményen egy falusi családot láthatunk vacsora közben. A padlón több dolog is szanaszét hever, ebből a kaotikusságot és a nagy boldogságot lehet kivenni, amiről a festmény készült. Még zenészek is vannak, tehát akár még arra is gondolhatunk, hogy valamit ünnepel a család. Forrás: https://en.wikipedia.org/wiki/The_Happy_Family_(painting)" },
+
+        9: { x: 75.5, y: 70, t: "Tejet öntő nő", d: "Festette: Johannes Vermeer, 1657-58. Jelenlegi tulajdonos: Rijksmuseum (Amszterdam). A festmény címe pontosan tejcselédet jelent, és a kép bemutatja a falusi élet világának egy részét. A háttérben sámlit láthatunk, amin ülve valószínűleg a főzési alapanyagokat készítették elő. Ugyancsak a háttérben észrevehetjük azt a vödröt is, amiben a nő a tejet hozhatta. Az asztalon egy kosárban kenyér van, a nő pedig egy tálba önti a tejet, emiatt mondhatjuk, hogy a kenyeret majd viszi valakinek megenni, a tejjel pedig sütni vagy főzni fog valamit. Forrás: https://hu.wikipedia.org/wiki/Tejet_%C3%B6nt%C5%91_n%C5%91_(festm%C3%A9ny)" },
+
+
+
+        10: { x: 77, y: 72, t: "Leány gyöngy fülbevalóval", d: "Festette: Johannes Vermeer, 1665 körül. Jelenlegi tulajdonos: Mauritshuis királyi képtár (Hollandia). A festmény egyszerű, érett, és a holland portréfestés egy csúcsának tartják. Nincs rajta túl sok szín, letisztult, nincs túlbonyolítva. Több más alkotást is inspirált, és titokzatossága miatt az Észak Mona Lisájának is nevezik egyesek. Forrás: https://hu.wikipedia.org/wiki/Le%C3%A1ny_gy%C3%B6ngy_f%C3%BClbeval%C3%B3val_(festm%C3%A9ny)" },
+
+
+
+        11: { x: 78.5, y: 70, t: "Alvó lány", d: "Festette: Johannes Vermeer, 1657 körül. Jelenlegi tulajdonos: Metropolitan művészeti múzeum (New York). A festő kísérletezett a színek használatával és a különböző holland festészeti stílusokkal. Ezt a képet a meleg színárnyalatok jellemzik. Az asztalon lévő, össze-vissza heverő tárgyakról azt tudnánk mondani, hogy valamilyen esemény, akár ünnep után vagyunk. A lány valószínűleg kifáradt ebben az eseményben, és a pihenésének egyszerűségét próbálja meg bemutatni Vermeer. Forrás: https://hu.wikipedia.org/wiki/Alv%C3%B3_l%C3%A1ny_(festm%C3%A9ny)" },
+
+
+
+        12: { x: 80, y: 72, t: "Nyitott ablaknál levelet olvasó lány", d: "Festette: Johannes Vermeer, 1657-1659. Jelenlegi tulajdonos: Gemaldegalerie Alte Meister. A festmény a holland aranykor alatt készült, és arra is utal. A festő egy meghitt, nyugodt pillanatot próbált ábrázolni azzal, hogy a fényekkel, az árnyékokkal játszott. Egy restaurálás során azt is felfedezték, hogy a háttérben látható Cupido képe,  amit Vermeer egy másik réteg festékkel eltakart, ebből pedig arra lehet következtetni, hogy a lány egy szerelmes levelet olvas, azonban ezen a fotón a Cupido-kép nem látható. Forrás: https://www.artmagazin.hu/articles/hir/hamarosan_eloben_is_lathato_johannes_vermeer_levelet_olvaso_lany_nyitott_ablaknal_cimu_kepe_amelynek_fedoretege_alol_nemreg_egy_cupido_abrazolas_kerult_elo" },
+
+
+
+        13: { x: 81.5, y: 70, t: "Parasztlakodalom", d: "Festette: idősebb Pieter Bruegel, 1667. Jelenlegi tulajdonos: Kunsthistorisches Museum, Bécs. A festmény vidám színekkel készült, ez jól tükrözi a lakodalmi hangulatot. A menyasszony a zöld posztó előtt ül, és bambán mosolyog. Tőle jobbra a vőlegény anyja és apja foglal helyet, balra pedig a mohón kanalazó férfi a vőlegény, ami azt is mutatja, hogy az egyszerű parasztoknak egy ilyen lakoma jó alkalom volt arra, hogy megtöltsék gyomrukat. A hangulatot a zenészek (dudások) csak még inkább fokozzák. Forrás: https://hu.wikipedia.org/wiki/Parasztlakodalom" },
+
+
+
+        14: { x: 74, y: 78, t: "Szent Miklós ünnepe", d: "Festette: Jan Steen, 1665-1668. Jelenlegi tulajdonos: Rijksmuseum, Amsterdam. A festmény a december 6-i ünnepet mutatja be holland polgári szemmel. A gyerekek boldogságát próbálja meg a lehető legjobban kifejezni. Látni lehet, ahogy a kislány kezében egy új, valószínűleg Mária-baba van. A mellette álló fiú sír, de éppen egy új cipőt nyújtanak felé, tehát az ajándékozást is szemlélteti a kép. Forrás: https://hu.wikipedia.org/wiki/Jan_Steen_(fest%C5%91)#Alkot%C3%A1saib%C3%B3l" },
+
+
+
+        15: { x: 75.5, y: 76, t: "The Calling of Saint Matthew ", d: "Festette: Caravaggio, 1599-1600. Jelenlegi tulajdonosa: San Luigi dei Francesi, Róma. A festmény azt a pillanatot mutatja be, amikor Jézus rászól a vámszedőre, hogy kövesse őt (amit az meg is fog tenni). A képen a fények elhelyezkedése, a megvilágítás pont úgy van megfestve, hogy Jézus ne legyen annyira kivehető, és inkább a vámszedőre, és a körülötte ülő emberekre fókuszál, amiben különbözhet más festményektől, mert a legtöbb egyházi festményeken Jézus is ugyanannyira a fókuszban lenne, ha nem jobban, mint a vámszedő. Forrás: https://en.wikipedia.org/wiki/The_Calling_of_Saint_Matthew" },
+
+ 
+
+        // KÖZÉPSŐ CSARNOKOK
+
+
+
+        16: { x: 77, y: 78, t: "A zsidó menyaszony", d: "Festette: Rembrandt van Rijn, 1665-69. Jelenlegi tulajdonosa: Rijksmuseum, Amsterdam. A mű egy másik címe Izsák és Rebeka, ez azt is mutatja, hogy kik vannak a képen. Mások szerint akár lehet rajta Ábrahám és Sára, vagy Rembrandt fia, Titus, és az ő menyasszonya, de akár a saját házasságát is Saskiával megjeleníthette vele a festő. A kölcsönös bizalom és meghittség árad a festményről. Forrás: https://szalon.arnolfini.hu/snk-rembrandt-a-zsido-menyasszony/" },
+
+
+
+        17: { x: 78.5, y: 76, t: "A jósnő", d: "Festette: Carvaggio, 1595. Jelenlegi tulajdonos: Capitoline Museums. A festmény realista, és a hátteret vagy fény-árnyék hatásokkal helyettesíti, vagy a szereplők félárnyékban állnak egy fa előtt. A képen egy cigány jósnő és egy fiatal férfi van. A jósnő a tenyérjóslás közben megpróbálja lehúzni a gyűrűt a férfi ujjáról. Forrás: https://en.wikipedia.org/wiki/The_Fortune_Teller_(Caravaggio)" },
+
+
+
+        18: { x: 80, y: 78, t: "A táncoló pár ", d: "Festette: Jan Steen, 1663. Jelenlegi tulajdonos: Rijksmuseum, Amsterdam. A festményen valamilyen ünnepséget láthatunk, amire több, inkább polgári ember jött el. Éppen egy fiatal pár készül táncolni. A nő mosolyog, és nyugodtság sugárzik róla, és talán még azt is lehet feltételezni, hogy terhes, míg a férfin tisztán lehet látni, hogy mennyire izgatott, talán még az is lehet, hogy berúgott. A zenészek gyermekeknek tűnnek. A háttérben a többi vendég pakolászik, eszegetik, iszogat, egy kislány pedig valamilyen régebbi játékkal foglalta el magát eddig, viszont most a táncolni készülő párra nézett. Forrás: https://hu.wikipedia.org/wiki/F%C3%A1jl:The_Dancing_Couple-1663-Jan_Steen.jpg" },
+
+
+
+        19: { x: 81.5, y: 76, t: "Montecuccoli", d: "Festette: Elias Grießler, 1650 körül. Jelenlegi tulajdonos: Hadtörténeti MúzeumA festményen Raimondo Montecuccoli gróf (1609-1680) . látható. Osztrák császári hadvezérként szolgált I. Lipót magyar király alatt, részt vett a harmincéves háborúban (1618-1648) és a szentgotthárdi csatában (1664) is. A szentgotthárdi csatát megnyerték a Habsburgok a törökök ellen. Forrás: https://hu.wikipedia.org/wiki/F%C3%A1jl:HGM_Grie%C3%9Fler_Montecuccoli.jpg" },
+
+
+
+        20: { x: 60, y: 40, t: "Zrínyi Miklós", d: "Festette: Jan Thomas van Yperen, 1660 körül. Jelenlegi tulajdonos: Lobkowicz Palace (Prága). Zrínyi Miklós gróf (1620-1664) horvát bán, költő, Zala és Somogy vármegye örökös főispánja, légrádi főkapitány, politikus és hadvezér is volt. Úgy gondolta, hogy állandó magyar nemzeti hadsereg kell, és hogy a franciáknak kéne uralkodniuk a Magyar Királyság felett. A törökök elleni 1663-64-es téli hadjárat alatt felégette az eszéki hidat, ami a törököknek fontos utánpótlási vonala volt. 1664-ben halt meg vadászbalesetben. Forrás: https://hu.wikipedia.org/wiki/Zr%C3%ADnyi_Mikl%C3%B3s_(k%C3%B6lt%C5%91)" },
+
+
+
+        21: { x: 57, y: 47, t: "Báthory István", d: "Festette: Kőber Márton, 1570 körül. Jelenlegi tulajdonos: Ismeretlen. Báthory István (1533-1586) Szapolyai János utódjaként lett erdélyi fejedelem. A Lengyel-Litván Unió uralkodójává választották, és feleségül vette I. Zsigmond lengyel király lányát, Jagelló Annát. Háborút vívott Oroszország ellen, győztes hadjáratot vezetett, és visszaszerzett korábban elfoglalt területeket, és továbbiakkal is bővítette az Uniót. Forrás: https://dka.oszk.hu/html/kepoldal/index.phtml?id=006056; https://hu.wikipedia.org/wiki/B%C3%A1thory_Istv%C3%A1n_erd%C3%A9lyi_fejedelem" },
+
+
+
+        22: { x: 54, y: 40, t: "I. Habsburg Lipót császár portréja", d: "Festette: Beniamin Block, 1668. Jelenlegi tulajdonos: Kunsthistorisches Museum. I. Lipót (ur. 1657-1705) magyar, német és cseh király, továbbá német-római császár is volt. Nem volt érdeke a török kiűzése a magyar területekről, és az emiatti Wesselényi-felkelést leverte, majd felfüggesztette az alkotmányt. 1684-ben csatlakozott a Szent Ligához, és sikerült lassanként kiűzniük a törököket a Magyar Királyságból. Ezek után abszolutizmust akart, és több új törvényt is behozott (pl. fegyverváltság, parasztoknak el kell tartaniuk a katonákat). A Rákóczi-szabadságharc alatt, 1705-ben halt meg. Forrás: https://hu.wikipedia.org/wiki/F%C3%A1jl:Beniamin_Block_-_Portrait_of_emperor_Leopold_I_Habsburg_(1640%E2%80%931705)_-_188139_-_National_Museum_in_Warsaw.jpg" },
+
+
+
+        23: { x: 48, y: 40, t: "Bocskai István portréja", d: "Szerző: Balthasar Caymox, 1613. Jelenlegi tulajdonos: Ismeretlen (közkincs). Bocskai István (1557-1606) erdélyi fejedelem, később vezérlő fejedelem lett. A Habsburgok elleni Bocskai-felkelést vezette. Eleinte a Habsburgok mellett állt, de megtapasztalta a magyar elégedetlenséget. A felkelést a bécsi béke zárta le 1606-ban. Amnesztiát adtak a felkelőknek, befejeződtek a törvénytelen perek I. Rudolf császár részéről, szabad volt a vallásgyakorlat, és Erdély önálló lett. Az ugyancsak 1606-os zsitvatoroki békei status quo szerint a törökök megőrizhették hódításaikat. Bocskai még abban az évben meghalt. Forrás: https://hu.wikipedia.org/wiki/F%C3%A1jl:4k_ref_portre_bocskai.jpg" },
+
+
+
+        24: { x: 46, y: 47, t: "Iktári Bethlen Gábor ", d: "Ismeretlen festő, 1620-1621. Jelenlegi tulajdonos: Magyar Nemzeti Múzeum. Bethlen Gábor (1580-1629, ur. 1620-1621) erdélyi fejedelem volt. Az ő uralkodása alatt Erdély aranykorát élte. Fejlesztette a gazdaságot, a művészetet, növelte Erdély területét, vagyonát és hatalmát. Beszállt a harmincéves háborúba, de azzal nem hozott túl sok változást. A nickolsburgi békével hét vármegyét csatolt Erdélyhez. Forrás: https://hu.wikipedia.org/wiki/Bethlen_G%C3%A1bor" },
+
+
+
+        25: { x: 51, y: 51, t: "II. Rákóczi Ferenc portréja", d: "Festette: Mányoki Ádám, 1712. Jelenlegi tulajdonos: Magyar Nemzeti Galéria. II. Rákóczi Ferenc (1676-1735) erdélyi fejedelem, később vezérlő fejedelem lett. Ő vezette a Rákóczi-szabadságharcot (1703-1711). 1705-ben a szécsényi országgyűlésen a rendi konföderáció értelmében vezérlő fejedelem lett, és 24 tagú szenátussal irányított. A külügyeket és hivatalos iratokat a kancellária, a katonai ügyeket pedig a gazdasági tanács intézte el. A szabadságharc alatt a kurucok sokszor avattak győzelmet a labancok felett, de az 1708-as elvesztett trencséni csata után a szabadságharc már egyre reménytelenebb lett. Végül kompromisszummal (hogy mindenkinek jó legyen), a szatmári békével (1711) és Rákóczi emigrációjával lettek lezárva a harcok. Forrás: https://hu.wikipedia.org/wiki/II._R%C3%A1k%C3%B3czi_Ferenc" },
+
+ 
+
+        // JOBB OLDALI SZÁRNY
+
+
+
+        26: { x: 75, y: 41, t: "IV. Henrik francia király páncélban", d: "Festette: ifjabb Frans Pourbus, 1610 körül. Jelenlegi tulajdonos: Louvre Museum. IV. Bourbon Henrik (1553-1610) francia király, vagy ezelőtti nevén Navarrai Henrik a hugenották vezetője volt, viszont áttért katolikus hitre. A 16. századi vallásháborúk (katolikusok a hugenották ellen) nagy politikai és gazdasági gyengülést hoztak. IV. Henrik a vallásbéke szempontjából türelmi politikát folytatott, és vallásszabadság a hugenottáknak 1598-ban, a nantes-i ediktumban lett kimondva. Forrás: https://commons.wikimedia.org/wiki/File:Henry_IV_of_france_by_pourbous_younger.jpg" },
+
+
+
+        27: { x: 80, y: 46, t: "XIV. Lajos király portréja", d: "Festette: Hyacinthe Rigaud, 1701. Jelenlegi tulajdonos: Louvre Museum. XIV. Lajos (1643-1715) francia király és nagy balettos 1661-től egyedül, a miniszterek segítsége nélkül uralkodott. Azelőtt csak egy bábu volt az ország élén. Megteremtette az abszolutizmus mintaállamát. Leverte az ellene indult Fronde-felkelést, a gazdaság szempontjából merkantilizmust folytatott. Reguláris zsoldoshadserege volt. Belekeveredett a spanyol örökösödési háborúba (1701-1714), amiben a Habsburgok ellen harcolt a spanyol trónért. Végül az unokája kapta meg a trónt, azzal a feltétellel, hogy nem lehet egyszerre spanyol és francia király is. XIV. Lajos ezen kívül megépíttette a versailles-i kastélyt. Forrás: https://commons.wikimedia.org/wiki/File:Portrait_of_Louis_XIV_of_France_in_Coronation_Robes_(by_Hyacinthe_Rigaud)_-_Louvre_Museum.jpg" },
+
+
+
+        28: { x: 85, y: 41, t: "Nagy Péter", d: "Festette: Jean-Marc Nattier, 1717. Jelenlegi tulajdonos: Arkhangelskoye Palace. I. Nagy Péter (1689-1725) orosz cár a Romanov uralkodócsalád tagja volt. Oroszországot Európa nagyhatalmai közé szerette volna emelni, emiatt próbálta nyugatosítani az országát külföldi mesteremberek hívásával, idegen tanácsadókkal és az ortodox egyház visszaszorításával. Flottát építtetett, és a Balti-tengernél megnyerte a svédek ellen a nagy északi háborút (1700-1721). Célját végül sikerült elérnie. Forrás: https://commons.wikimedia.org/wiki/File:Peter_de_Grote.jpg" },
+
+
+
+        29: { x: 88, y: 48, t: "II. Károly király páncélban", d: "Festette: Juan Carreño de Miranda, 1681. Jelenlegi tulajdonos: Museo del Prado. II. Károly (1661-1700) spanyol király IV. Fülöpöt követte a trónon. II. Károly uralkodásra alkalmatlannak bizonyult, örökletes betegségekben szenvedett. Uralkodása alatt a Spanyol Királyság gazdasági és hatalmi helyzete folyamatosan romlott. Utód nélkül halt meg, és emiatt az utódlási kérdés miatt tört ki a spanyol örökösödési háború 1701-ben. Forrás: https://commons.wikimedia.org/wiki/File:Juan_Carreno_de_Miranda_023_(cropped).jpg; https://hu.wikipedia.org/wiki/II._K%C3%A1roly_spanyol_kir%C3%A1ly" },
+
+
+
+        30: { x: 85, y: 56, t: "I. Erzsébet királynő", d: "Ismeretlen festő, 1575 körül. Jelenlegi tulajdonos: National Gallery, London. I. Erzsébet (1558-1609) angol királynő nem ment férjhez, mert az politikai függést és egyeduralma elvesztését jelentette volna. Lezárta az angliai vallásháborúkat, és 1588-ban legyőzi a spanyol Nagy Armadát (viharba keveredtek). Felbérelt kalózokkal megakadályozta, hogy az angol hajósok visszatérjenek a partra, mert így nem kellett kifizetni őket. Forrás: https://commons.wikimedia.org/wiki/File:Darnley_stage_3.jpg" },
+
+
+
+        31: { x: 52, y: 63, t: "Budavár visszavétele", d: "Festette: Benczúr Gyula, 1896. Jelenlegi tulajdonos: Magyar Nemzeti Galéria. A festményen azt lehet látni, ahogy a fehér lovon ülő Lotaringiai Károly és az előtérben lévő, sérült karú Petneházy Dávid karddal a kezében a Szent Ligával visszafoglalják Buda várát (ez 1686-ban történt). Láthatjuk, hogy a jobb oldalról még több katona jön be a képre, az életben hagyott törökök pedig megkötözött karokkal szerepelnek a festményen. Forrás: https://commons.wikimedia.org/wiki/File:Reprise_ch%C3%A2teau_Buda_1686_(cropped1).jpg" },
+
+
+
+        32: { x: 47, y: 64, t: "A bécsi csata", d: "Festette: Józef Brandt, 1873. Jelenlegi tulajdonos: Lengyel Hadimúzeum. A festmény a kahlenbergi csatát, vagyis Bécs második ostromát mutatja 1683-ban. A törökök vesztettek a Szent Liga ellen, vezetőjük, Kara Musztafa selyemzsinórt kapott, és ezzel megindult a török kiűzése Európából. A bal oldalról özönlenek be a Szent Liga emberei, és jobb oldalon harcolnak a törökök. Forrás: https://commons.wikimedia.org/wiki/File:Bitwa_pod_Wiedniem_Brandt.jpg" },
+
+
+
+        33: { x: 47, y: 72, t: "Bécs ostroma", d: "Festette: Frans Geffels, 1683. Jelenlegi tulajdonos: Vienna Museum. A festmény Bécs második ostromát (1683), vagyis a kahlenbergi csatát mutatja, mikor a törökök Kara Musztafa vezetésével próbálták meg bevenni a várost, sikertelenül. A Szent Liga megvédte Bécset. Kara Musztafa ezek után selyemzsinórt kapott, vagyis öngyilkosságra szólították fel. Forrás: https://commons.wikimedia.org/wiki/File:Si%C3%A8ge_de_Vienne_1683.jpg" },
+
+
+
+        34: { x: 47, y: 80, t: "Török és keresztény katonák közötti ütközet", d: "Festette: Christian Reder, 1680 és 1725 között. Jelenlegi tulajdonos: Ismeretlen (valószínűleg Németországban található). Ahogyan a festmény címe is mutatja, egy törökök és keresztények közti csatát mutat be a kép. A harc a török Európából való kiűzése alatt történt. Forrás: https://commons.wikimedia.org/wiki/File:Christian_Reder_-_Battle_scene_between_Turks_and_Christians_450L11035_65YCH.jpg" },
+
+
+
+        35: { x: 52, y: 80, t: "A karlócai béketárgyalások", d: "Ismeretlen németalföldi mester metszete, 1699. Jelenlegi tulajdonos: Duna Múzeum. A mű a karlócai béketárgyalásokat (1699) mutatja be, amin a Szent Liga és a törökök vettek részt. Magyarország felszabadult az Oszmán Birodalom uralma alól, és a visszafoglalt területekből újszerzeményi birtokok lettek. Forrás: https://commons.wikimedia.org/wiki/File:Negotiation_of_the_peace_of_Karlowitz.jpg" },
+
+
+
+        36: { x: 88, y: 63, t: "Allegory on the Blessings of Peace ", d: "Festette: Peter Paul Rubens, 1630. Jelenlegi tulajdonos: Londoni Nemzeti Galéria. A festmény a harmincéves háború alatt készült, és azt volt hivatott bemutatni, hogy a béke és a jólét az előtérbe lesz helyezve. A kép bal oldalán, kissé háttérben található Mars, a hadisten, Minerva pedig (sisakos figura) megvédi Paxot (a mögötte álló ruhátlan nőfigura) Marstól. Ez szimbolizálja azt, hogy a hosszú véres időszakot egy békés veszi át. Forrás: https://www.nationalgallery.org.uk/paintings/peter-paul-rubens-minerva-protects-pax-from-mars-peace-and-war" },
+
+
+
+        37: { x: 84, y: 67, t: "The Ratification of the Treaty of Münster", d: "Festette: Gerard Ter Borch, 1648. Jelenlegi tulajdonos: Rijksmuseum, Amsterdam. A festmény a münsteri szerződés, a vesztfáliai béke (1648) egy részének megkötését ábrázolja. A vesztfáliai békével zárult le a harmincéves háború (1618-1648), ami eredetileg vallási ellentétek miatt indult, de igazából olyan dolgok is álltak a háttérben, mint hogy a Habsburgok hatalmának csökkentése, megtörése. A vesztfáliai békén belül a münsteri szerződéssel pedig a nyolcan éves háború, vagyis az Egyesült Tartományok (később Hollandia) harcai fejeződtek be. Spanyolország elismerte az Egyesült Tartományok függetlenségét. Forrás: https://commons.wikimedia.org/wiki/File:The_Ratification_of_the_Treaty_of_Munster,_Gerard_Ter_Borch_(1648).jpg" },
+
+
+
+        38: { x: 88, y: 72, t: "Spanyolok és hollandok összecsapása a nyolcvan éves háború alatt", d: "Ismeretlen festő, XVI-XVII. század. Jelenlegi tulajdonos: Ismeretlen. A festmény címe is már kimondja, hogy a nyolcan éves háború (1568-1648) alatti egy spanyol-holland összecsapásról van szó. Németalföld szabadságharcának is tudjuk nevezni. Végül a harcok 1648-ban a vesztfáliai béke részeként a münsteri szerződéssel zárultak le, miszerint Spanyolország elismeri, hogy az Egyesült Tartományok (később Hollandia) különálló állam. Forrás: https://jegyzettar.blog.hu/2018/05/16/a_80_eves_haboru" },
+
+
+
+        39: { x: 84, y: 76, t: "The Night Watch", d: "Festette: Rembrandt van Rijn, 1642. Jelenlegi tulajdonos: Rijksmuseum, Amsterdam. A festményen Frans Banninck Cocq (fekete ruha) és Willam van Ruytenbuch (fehér ruha) láthatóak. Valószínűleg történt valami, és azt mennek el megnézni. A háttérben balra a fehér ruhás kislány övén egy döglött csirke lóg, ami a szakállas puskát, az Oszmán Birodalom által előszeretettel használt fegyvert próbálta Rembrandt jelképezni. Forrás: https://en.wikipedia.org/wiki/The_Night_Watch" },
+
+
+
+        40: { x: 88, y: 80, t: "Villars marsall a denain-i csatában", d: "Festette: Jean Alaux, 1712. Jelenlegi tulajdonos: Galerie des Batailles (versailles-i kastély). A festményen a domb tetején kardot feltartó férfi Claude Louis Hector de Villars éppen legyőzi Savoyai Jenőt, aki a Habsburgok seregét vezette. A csata a spanyol örökösödési háború része volt, ami azzal zárult, hogy XIV. Lajos francia király unokája lett a spanyol király, azzal a kikötéssel, hogy nem lehet egyszerre spanyol és francia király is. Forrás: https://hu.wikipedia.org/wiki/F%C3%A1jl:Villars_a_Denain1.jpg" }
+
+
+
+    };
+
+ 
+
+    const wrap = document.getElementById('map-wrap');
+
+
+
+    const title = document.getElementById('art-title');
+
+
+
+    const desc = document.getElementById('art-desc');
+
+
+
+    const img = document.getElementById('art-img');
+
+ 
+
+    for (let i = 1; i <= 40; i++) {
+
+
+
+        const dot = document.createElement('div');
+
+
+
+        dot.className = 'dot';
+
+
+
+        dot.innerText = i;
+
+
+
+        dot.style.left = items[i].x + "%";
+
+
+
+        dot.style.top = items[i].y + "%";
+
+ 
+
+        dot.onclick = () => {
+
+
+
+            document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+
+
+
+            dot.classList.add('active');
+
+
+
+            title.innerText = items[i].t;
+
+
+
+            desc.innerText = items[i].d;
+
+
+
+            // Képkezelés (ha majd akarsz képeket)
+
+
+
+            img.style.display = "none"; 
+
+
+
+        };
+
+
+
+        wrap.appendChild(dot);
+
+
+
+    }
+
+</script>
+
+</body>
+
+</html>
